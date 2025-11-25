@@ -1,5 +1,23 @@
 #!/bin/sh
 set -e
+
+# Ensure Laravel framework directories exist (required before any artisan command)
+mkdir -p /app/bootstrap/cache
+mkdir -p /app/storage/framework/cache/data
+mkdir -p /app/storage/framework/sessions
+mkdir -p /app/storage/framework/views
+mkdir -p /app/storage/logs
+chmod -R 777 /app/storage /app/bootstrap/cache
+
+# Set defaults for envsubst if not already set
+export DB_CONNECTION="${DB_CONNECTION:-mariadb}"
+export HASH_DRIVER="${HASH_DRIVER:-bcrypt}"
+export VIEW_COMPILED_PATH="${VIEW_COMPILED_PATH:-/app/storage/framework/views}"
+export TEMP_UNRAR_PATH="${TEMP_UNRAR_PATH:-/app/resources/tmp/unrar}"
+export TEMP_UNZIP_PATH="${TEMP_UNZIP_PATH:-/app/resources/tmp/unzip}"
+export COVERS_PATH="${COVERS_PATH:-/app/storage/covers}"
+export PATH_TO_NZBS="${PATH_TO_NZBS:-/app/storage/nzb}"
+
 # Create .env file if it doesn't exist
 if [ ! -f .env ]; then
     echo "Creating .env file from environment variables..."
@@ -69,21 +87,22 @@ if [ "$1" != 'php' ] && [ "$1" != 'sh' ]; then
         php artisan route:clear
         php artisan view:clear
 
-        echo "Caching configuration and routes..."
-        php artisan config:cache
-        php artisan route:cache
-
         # Run Laravel-specific post-installation commands
         echo "NNTmux installation..."
         php artisan nntmux:install --yes
 
-        if [ "${ELASTICSEARCH_ENABLED}" == "true" ]; then
+        echo "Caching configuration and routes..."
+        php artisan config:cache
+        php artisan route:cache
+
+        if [ "${ELASTICSEARCH_ENABLED}" = "true" ]; then
             echo "Elasticsearch initialisation"
             php artisan nntmux:create-es-indexes
             php artisan nntmux:populate --elastic --releases
             php artisan nntmux:populate --elastic --predb
         else
             echo "Manticore initialisation"
+            php artisan manticore:create-indexes
             php artisan nntmux:populate --manticore --releases
             php artisan nntmux:populate --manticore --predb
         fi

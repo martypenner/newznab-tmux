@@ -31,5 +31,13 @@
         "laravel-vite-plugin": "^2.0",
         "nested-sort": "^5.2.0",
         "vuedraggable": "^4.1.0"
+    },
+    "optionalDependencies": {
+        "@rollup/rollup-darwin-arm64": "^4.52.2",
+        "@rollup/rollup-darwin-x64": "^4.52.2",
+        "@rollup/rollup-linux-arm64-gnu": "^4.52.2",
+        "@rollup/rollup-linux-arm64-musl": "^4.52.2",
+        "@rollup/rollup-linux-x64-gnu": "^4.52.2",
+        "@rollup/rollup-linux-x64-musl": "^4.52.2"
     }
 }
